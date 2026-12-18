@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>찬양 인도자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 정확하게, 조금 따뜻하게 — 예배 전 리허설 대기실의 말투
+   IDEA: 보면대 위에 놓인 큐시트. 곡 순서와 키가 한눈에, 악보는 넘겨 보는 종이처럼
+   PICTURE: 이번 주 콘티 큐시트 자체. 큰 순서 번호와 키 태그가 이 화면의 주인공
+   COLOUR and TYPE: 종이빛 중성색 + 짙은 숲색 하나(기존 콘티 브랜드 #2f5d50). IBM Plex Sans KR, 키·BPM은 Plex Mono
+   LAYOUT: 위 탭 3개, 아래 한 줄 흐름. 아이패드 세로·가로 모두 한 칼럼 큐시트 + 찬양팀 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ec,#151514);--sf:light-dark(#fffdf8,#1e1e1c);--sf2:light-dark(#ece9e1,#262624);
+--ink:light-dark(#1f1d1a,#ecebe7);--ink2:light-dark(#57524a,#b4b0a8);--mute:light-dark(#857f74,#86827a);
+--line:light-dark(rgba(31,29,26,.09),rgba(236,235,231,.09));--acc:light-dark(#2f5d50,#8fc2b1);--acc-ink:light-dark(#fff,#10201b);
+--acc-soft:light-dark(rgba(47,93,80,.09),rgba(143,194,177,.12));--warn:light-dark(#a3412c,#e8907c);
+--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 머리 */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:960px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tabs{display:flex;gap:4px;margin-inline-start:auto}
+.tabs a{padding:8px 14px;border-radius:10px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:15px;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.who{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-size:14px;color:var(--ink2)}
+.chip b{color:var(--ink);font-weight:500}
+.role{font-size:13px;color:var(--mute)}
+main{max-width:960px;margin:0 auto;padding:24px max(4vw,16px) 96px}
+/* 공통 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-weight:500;font-size:15px;text-decoration:none;transition:background-color .15s var(--ease),transform .1s var(--ease)}
+.btn:hover{background:var(--sf2)}.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.btn.pri:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.icon{width:44px;padding:0}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sub{color:var(--ink2);font-size:15px;margin:0}
+.muted{color:var(--mute)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:19px;font-weight:600;margin:0}
+.empty{padding:48px 24px;text-align:center}
+.empty h2{margin-bottom:8px}
+.note{font-size:13px;color:var(--mute)}
+/* 큐시트 */
+.sethead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.when{font-size:15px;color:var(--acc);font-weight:500;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.nav2{display:flex;gap:4px}
+.cue{list-style:none;margin:0;padding:0}
+.cue li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:start;padding:20px;border-top:1px solid var(--line)}
+.cue li:first-child{border-top:0}
+.num{font:500 30px/1 "IBM Plex Mono",monospace;color:var(--mute);padding-top:4px;font-variant-numeric:tabular-nums}
+.st{font-size:21px;font-weight:600;line-height:1.3}
+.sa{font-size:14px;color:var(--mute);margin-top:2px}
+.flow{font:14px/1.5 "IBM Plex Mono",monospace;color:var(--ink2);margin-top:8px;overflow-wrap:anywhere}
+.snote{font-size:15px;color:var(--ink2);margin-top:6px;white-space:pre-wrap}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.key{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ktag{min-width:56px;height:56px;padding:0 10px;border-radius:12px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:500 24px/1 "IBM Plex Mono",monospace}
+.ktag.none{background:var(--sf2);color:var(--mute);font-size:16px}
+.bpm{font:13px "IBM Plex Mono",monospace;color:var(--mute)}
+.link{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);font-size:14px;text-decoration:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line)}
+.link:hover{background:var(--sf2)}
+.setmemo{margin-top:16px;padding:16px 20px;white-space:pre-wrap;color:var(--ink2)}
+/* 파트 메모 */
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.part{padding:16px}
+.part h3{font-size:15px;font-weight:600;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.part.mine{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.part p{margin:0;white-space:pre-wrap;color:var(--ink2);font-size:15px}
+.part textarea{width:100%;min-height:88px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:16px}
+.sec{margin-top:40px}
+.team{padding:8px 20px 16px}
+.trow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);min-height:52px}
+.tp{font-weight:600;font-size:15px}
+.trow input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.steps{margin:16px 0 0;padding-inline-start:20px;color:var(--ink2);font-size:15px}.steps li{margin:4px 0}
+.sec>.row{justify-content:space-between;margin-bottom:4px}
+/* 목록 */
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:16px 20px;cursor:pointer;min-height:64px}
+.list button:hover{background:var(--sf2)}
+.list .t{font-weight:500;font-size:17px}
+.list .d{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .k{font:14px "IBM Plex Mono",monospace;color:var(--ink2);text-align:right}
+.search{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--sf);padding:0 16px;font-size:16px;margin-bottom:16px}
+/* 모달 */
+.scrim{position:fixed;inset:0;background:rgba(20,18,16,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:700px){.scrim{align-items:center}}
+.sheet{background:var(--sf);border-radius:16px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;animation:rise .2s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.sheet h2{margin-bottom:16px}
+.fld{display:block;margin-bottom:14px}
+.fld>span{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+.fld textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.foot .left{margin-inline-end:auto}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{position:relative;width:96px;height:128px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--sf2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:8px;border:0;background:rgba(20,18,16,.7);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.thumb button svg{width:14px;height:14px}
+.flist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.flist li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.flist .fn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.flist a.fn{color:var(--ink);text-decoration:none}
+.flist a.fn:hover{text-decoration:underline}
+.flist .ft{font:12px "IBM Plex Mono",monospace;color:var(--mute);text-transform:uppercase}
+.flist button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.flist button:hover{background:var(--sf2)}
+.erow{display:grid;grid-template-columns:28px minmax(0,1fr) 84px auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.erow input,.erow select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.erow .full{grid-column:2/-1}
+.erow .n{font:500 16px "IBM Plex Mono",monospace;color:var(--mute)}
+.ebtns{display:flex;gap:2px}
+.ebtns .btn{width:36px;min-height:36px;padding:0}
+@media(max-width:600px){.erow{grid-template-columns:24px minmax(0,1fr) 72px}.erow .ebtns{grid-column:2/-1}.cue li{grid-template-columns:36px minmax(0,1fr) auto;padding:16px 12px;gap:12px}.num{font-size:22px}.ktag{min-width:48px;height:48px;font-size:20px}.two{grid-template-columns:1fr}.tabs{margin-inline-start:0;order:3;width:100%}.tabs a{flex:1;justify-content:center}}
+/* 악보 넘겨 보기 */
+.viewer{position:fixed;inset:0;z-index:30;background:#121211;color:#ecebe7;display:flex;flex-direction:column}
+.vbar{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.vbar .btn{background:#222220;border-color:rgba(255,255,255,.08);color:#ecebe7}
+.vtitle{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtitle .mono{color:#8fc2b1;margin-inline-end:8px}
+.strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:8px}
+.pg img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:4px;cursor:zoom-in}
+.pg.zoom img{max-width:none;max-height:none;width:180%;cursor:zoom-out}
+.pg .nos{margin:auto;color:#9a968e;text-align:center;padding:24px}
+.iw{position:relative;display:inline-block;line-height:0}
+.iw img{max-width:100%;max-height:calc(100dvh - 140px);object-fit:contain;background:#fff;border-radius:4px;cursor:zoom-in}
+.iw canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pg.zoom .iw img{max-width:none;max-height:none;width:min(180vw,2600px);cursor:zoom-out}
+.vform{font:18px/1.4 "IBM Plex Mono",monospace;color:#8fc2b1;padding:8px 16px 10px;overflow-wrap:anywhere}
+.ed .vbar{flex-wrap:wrap}
+.ed .finp{flex:1 1 320px;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#1d1d1b;color:#ecebe7;padding:0 14px;font:16px "IBM Plex Mono",monospace}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tool{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#222220;color:#ecebe7;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tool[aria-pressed=true]{background:#ecebe7;color:#121211}
+.tool .sw{width:18px;height:18px;border-radius:50%}
+.edpg{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+.edpg .iw img{cursor:crosshair}
+.edpg canvas{pointer-events:auto;touch-action:none}
+.pgno{font:14px "IBM Plex Mono",monospace;color:#9a968e;min-width:56px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;font-size:15px;max-width:calc(100% - 32px)}
+.loading{padding:48px 0;color:var(--mute);text-align:center}
+.banner{padding:12px 16px;border-radius:12px;background:var(--acc-soft);color:var(--ink2);font-size:14px;margin-bottom:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 입장 화면 */
+#gate{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:24px 16px}
+body.locked>*:not(#gate):not(script){display:none!important}
+body.locked #gate{display:flex}
+#gate form{width:100%;max-width:380px;padding:24px 20px}
+#gate h2{font-size:22px;margin:0 0 4px}
+#gate .gn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}
+#gate .gn button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+#gate .gn button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+#gate input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font:500 22px "IBM Plex Mono",monospace;letter-spacing:6px;text-align:center}
+#gate .btn{width:100%;margin-top:12px;min-height:50px;font-size:17px}
+#gate .gm{min-height:20px;margin:10px 0 0;color:var(--warn);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><span class="dot"></span>찬양 인도자</div>
+  <div class="who"><span class="role" id="role"></span></div>
+</div></header>
+<main id="app"><p class="loading">불러오는 중…</p></main>
+<div id="modal"></div>
+<div id="viewer"></div>
+<div id="gate" role="dialog" aria-label="입장"><form class="card" id="gateForm"><h2>찬양 인도자</h2><p class="sub">이름을 고르고 비밀번호를 넣어 주세요</p><div class="gn" id="gateNames"></div><input id="gatePw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="btn pri" type="submit">입장</button><p class="gm" id="gateMsg" role="status"></p></form></div>
+<script>try{if(!sessionStorage.getItem('leader.who'))document.body.classList.add('locked')}catch(e){document.body.classList.add('locked')}</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+ sheet:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+ play:'<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+ file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'};
+const ic=(n)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const PARTS=[['lead','인도'],['keys','건반'],['elec','일렉'],['drum','드럼'],['bass','베이스'],['vocal','보컬']];
+const SERVICES=['수요 찬양','금요 찬양','주일 오전','주일 오후','특별 예배'];
+const KEYS=['C','C#','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B','Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+const DAYS='일월화수목금토';
+const S={songs:{},sets:{},notes:{},ink:{},cur:null,admin:false,signed:false,noteRO:false,part:null,q:'',ready:{songs:0,sets:0,notes:0}};
+let db=null,assets=null,user=null,sampleFn=null;
+try{S.part=localStorage.getItem('conti.part')}catch{}
+const toast=(m)=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return `${m}월 ${d}일 (${DAYS[dt.getDay()]})`};
+const yt=u=>/^https:\/\//.test(u||'')?u:'';
+const blob=id=>'/_blob/'+encodeURIComponent(id);
+const setList=()=>Object.entries(S.sets).map(([id,v])=>({id,...v})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.service||'').localeCompare(b.service||''));
+const songList=()=>Object.entries(S.songs).map(([id,v])=>({id,...v})).sort((a,b)=>(a.title||'').localeCompare(b.title||'','ko'));
+function pickCur(){const l=setList();if(!l.length)return null;if(S.cur&&S.sets[S.cur])return S.cur;const t=today();const up=l.filter(s=>(s.date||'')>=t);return (up.length?up[up.length-1]:l[0]).id}
+const view=()=>'lib';
+
+/* ---------- 화면 ---------- */
+function render(){
+  const v=view();
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#role').textContent=S.admin?'마스터':'';
+  const app=$('#app');
+  if(!db){app.innerHTML=`<div class="card empty"><h2>Claude에 로그인하면 콘티를 볼 수 있어요</h2><p class="sub">이 콘티는 팀이 함께 쓰는 저장 공간에 있습니다. 로그인한 뒤 다시 열어 주세요</p></div>`;return}
+  if(!(S.ready.songs&&S.ready.sets)){app.innerHTML=`<p class="loading" id="ld">불러오는 중…</p>`;return}
+  app.innerHTML=v==='now'?vNow():v==='sets'?vSets():vLib();
+}
+function vNow(){
+  S.cur=pickCur();
+  if(!S.cur)return `<div class="card empty"><h2>아직 콘티가 없어요</h2><p class="sub">${S.admin?'첫 콘티를 만들면 팀원 화면에도 바로 보입니다':'찬양 인도자가 콘티를 올리면 여기에 보입니다'}</p>${S.admin?`<div class="row" style="justify-content:center;margin-top:20px"><button class="btn pri" data-a="newSet">${ic('plus')}새 콘티 만들기</button><button class="btn" data-a="newSong">${ic('music')}악보함에 곡 추가</button></div>`:''}</div>`;
+  const all=setList(),i=all.findIndex(s=>s.id===S.cur),s=all[i];
+  const rows=(s.songs||[]).map((r,n)=>{const g=S.songs[r.songId]||{title:r.title||'삭제된 곡'};const k=r.key||g.key;const sh=(g.sheets||[]).length;const y=yt(g.youtube);
+    return `<li><div class="num">${n+1}</div><div><div class="st">${esc(g.title)}</div>${g.artist?`<div class="sa">${esc(g.artist)}</div>`:''}${(r.flow||g.form)?`<div class="flow">${esc(r.flow||g.form)}</div>`:''}${r.note?`<div class="snote">${esc(r.note)}</div>`:''}
+    <div class="acts">${sh?`<button class="btn sm" data-a="view" data-i="${n}">${ic('sheet')}악보 ${sh}장</button>`:''}${y?`<a class="link" href="${esc(y)}" target="_blank" rel="noopener">${ic('play')}유튜브</a>`:''}</div></div>
+    <div class="key"><div class="ktag ${k?'':'none'}">${esc(k||'키')}</div>${(r.bpm||g.bpm)?`<div class="bpm">${esc(r.bpm||g.bpm)} bpm</div>`:''}</div></li>`}).join('');
+  const hasSheets=(s.songs||[]).some(r=>(S.songs[r.songId]?.sheets||[]).length);
+  return `<div class="sethead"><div><div class="when">${esc(fmtDate(s.date))} · ${esc(s.service||'')}</div><h1>${esc(s.title||((s.service||'')+' 콘티'))}</h1></div>
+   <div class="row"><div class="nav2"><button class="btn icon" data-a="prevSet" ${i>=all.length-1?'disabled':''} aria-label="이전 콘티">${ic('left')}</button><button class="btn icon" data-a="nextSet" ${i<=0?'disabled':''} aria-label="다음 콘티">${ic('right')}</button></div>
+   ${hasSheets?`<button class="btn pri" data-a="view" data-i="0">${ic('sheet')}악보 넘겨 보기</button>`:''}${S.admin?`<button class="btn" data-a="editSet">${ic('edit')}콘티 수정</button><button class="btn" data-a="newSet">${ic('plus')}새 콘티</button>`:''}</div></div>
+   <div class="card">${rows?`<ol class="cue">${rows}</ol>`:`<div class="empty"><p class="sub">곡이 아직 없어요</p></div>`}</div>
+   ${s.memo?`<div class="card setmemo">${esc(s.memo)}</div>`:''}
+   ${teamBox()}`;
+}
+const APP_URL='https://claude.ai/artifact/PTJW7Xwjeyjdnpvw7eX2uY';
+const TEAM=PARTS.filter(p=>p[0]!=='lead');
+function teamBox(){
+  const m=(S.team&&S.team.members)||{};
+  if(!S.admin){const l=TEAM.filter(([c])=>m[c]);return l.length?`<section class="sec"><h2 style="margin-bottom:12px">찬양팀</h2><div class="card team">${l.map(([c,lb])=>`<div class="trow"><span class="tp">${lb}</span><span>${esc(m[c])}</span></div>`).join('')}</div></section>`:''}
+  return `<section class="sec"><div class="row"><h2>파트원 초대</h2><button class="btn sm" data-a="invite">초대 메시지 복사</button></div>
+  <div class="card team" style="margin-top:12px">${TEAM.map(([c,lb])=>`<label class="trow"><span class="tp">${lb}</span><input data-team="${c}" value="${esc(m[c]||'')}" placeholder="${lb} 담당 이름" maxlength="40"></label>`).join('')}
+  <ol class="steps"><li>파트별 담당 이름을 적습니다 (바로 저장돼요)</li><li>Claude 화면 오른쪽 위 <b>공유</b>를 누르고 파트원 이메일을 넣어 초대합니다. 권한은 <b>보기</b>로 두세요</li><li><b>초대 메시지 복사</b>를 눌러 카카오톡으로 보냅니다. 파트원은 무료 Claude 계정으로 로그인하면 됩니다</li></ol></div></section>`;
+}
+function inviteText(){const m=(S.team&&S.team.members)||{};const who=TEAM.filter(([c])=>m[c]).map(([c,l])=>`${l} ${m[c]}`).join(', ');
+  return `찬양팀 콘티 초대\n이번 주 콘티와 악보, 송폼을 이 링크에서 볼 수 있어요.\n${APP_URL}\n\n1. 초대 메일이 온 이메일로 Claude에 로그인해 주세요 (무료 계정 가능)\n2. 링크를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있어요${who?`\n\n찬양팀: ${who}`:''}`}
+function vSets(){
+  const l=setList();
+  if(!l.length)return `<div class="card empty"><h2>지난 콘티가 없어요</h2></div>`;
+  return `<div class="sethead"><h1>지난 콘티</h1>${S.admin?`<button class="btn pri" data-a="newSet">${ic('plus')}새 콘티</button>`:''}</div><div class="card"><ul class="list">${l.map(s=>`<li><button data-a="openSet" data-id="${esc(s.id)}"><div><div class="t">${esc(fmtDate(s.date))} · ${esc(s.service||'')}</div><div class="d">${esc((s.songs||[]).map(r=>(S.songs[r.songId]||{}).title||'').filter(Boolean).join(' · ')||'곡 없음')}</div></div><div class="k">${(s.songs||[]).length}곡</div></button></li>`).join('')}</ul></div>`;
+}
+function vLib(){
+  const q=S.q.trim().toLowerCase();const l=songList().filter(g=>!q||(g.title||'').toLowerCase().includes(q)||(g.artist||'').toLowerCase().includes(q));
+  return `<div class="sethead"><h1>악보</h1>${S.admin?`<button class="btn pri" data-a="newSong">${ic('upload')}악보 올리기</button>`:''}</div>
+  <input class="search" id="q" type="search" placeholder="곡 제목 찾기" value="${esc(S.q)}" aria-label="곡 찾기">
+  <div class="card">${l.length?`<ul class="list">${l.map(g=>`<li><button data-a="song" data-id="${esc(g.id)}"><div><div class="t">${esc(g.title)}</div><div class="d">${esc([g.artist,(g.sheets||[]).length?`악보 ${(g.sheets||[]).length}장`:'악보 없음',(g.files||[]).length?`파일 ${g.files.length}개`:'',g.form?'송폼 있음':''].filter(Boolean).join(' · '))}</div></div><div class="k">${esc(g.key||'')}${g.bpm?` · ${esc(g.bpm)}`:''}</div></button></li>`).join('')}</ul>`:`<div class="empty"><p class="sub">${q?'찾는 곡이 없어요':(S.admin?'악보 올리기를 눌러 첫 악보를 올려 주세요':'아직 올라온 악보가 없어요')}</p></div>`}</div>`;
+}
+
+/* ---------- 모달 ---------- */
+const modal=h=>{$('#modal').innerHTML=h?`<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`:''};
+function partModal(){modal(`<h2>내 파트</h2><p class="sub" style="margin-bottom:16px">이 기기에서 쓸 파트를 고르세요. 콘티 화면에서 그 파트 메모를 쓸 수 있습니다</p><div class="row">${PARTS.map(([c,l])=>`<button class="btn ${S.part===c?'pri':''}" data-a="setPart" data-c="${c}">${l}</button>`).join('')}</div><div class="foot"><button class="btn ghost" data-a="close">닫기</button></div>`)}
+function songModal(id){
+  const g=S.songs[id];if(!g)return;const y=yt(g.youtube);
+  modal(`<h2>${esc(g.title)}</h2><p class="sub">${esc([g.artist,g.key&&('원키 '+g.key),g.bpm&&(g.bpm+' bpm')].filter(Boolean).join(' · '))}</p>
+  ${(g.sheets||[]).length?`<div class="thumbs">${g.sheets.map((a,i)=>`<div class="thumb"><img src="${blob(a)}" alt="악보 ${i+1}" loading="lazy" data-a="viewSong" data-id="${esc(id)}" data-i="${i}" style="cursor:zoom-in"></div>`).join('')}</div>`:'<p class="note" style="margin-top:12px">악보가 아직 없어요</p>'}
+  ${(g.files||[]).length?`<ul class="flist" style="margin-top:12px">${g.files.map(f=>`<li>${ic('file')}<a class="fn" href="${blob(f.id)}" target="_blank" rel="noopener">${esc(f.name)}</a><span class="ft" style="padding-inline-end:8px">${esc(fext(f.name))}</span></li>`).join('')}</ul>`:''}
+  ${g.form?`<p class="flow" style="margin-top:16px">송폼 · ${esc(g.form)}</p>`:''}
+  ${g.memo?`<p style="white-space:pre-wrap;margin-top:16px">${esc(g.memo)}</p>`:''}
+  <div class="foot">${S.admin?`<button class="btn left danger" data-a="delSong2" data-id="${esc(id)}">${ic('trash')}삭제</button><button class="btn" data-a="editSong" data-id="${esc(id)}">${ic('edit')}수정</button>${(g.sheets||[]).length?`<button class="btn pri" data-a="formEd" data-id="${esc(id)}">${ic('edit')}송폼 만들기</button>`:''}`:''}<button class="btn ${S.admin&&(g.sheets||[]).length?'':'pri'}" data-a="close">닫기</button></div>`)}
+let F=null; // 편집 중인 양식
+function songForm(id){
+  const g=id?S.songs[id]:{};F={kind:'song',id,sheets:[...(g?.sheets||[])],files:(g?.files||[]).map(f=>({...f})),del:false};
+  modal(`<h2>${id?'악보 수정':'악보 올리기'}</h2>
+  <label class="fld"><span>곡 제목</span><input id="f_title" value="${esc(g?.title)}" placeholder="${id?'':'악보 사진을 올리면 제목을 자동으로 읽어요'}" required><span class="note" id="f_tmsg" style="display:block;margin-top:6px"></span></label>
+  <div class="fld"><span>악보 사진 · 파일</span><div class="row"><label class="btn">${ic('upload')}사진 올리기<input type="file" id="f_up" accept="image/*" multiple hidden></label><label class="btn">${ic('file')}파일 올리기<input type="file" id="f_fup" accept=".pdf,.txt,.md,.csv,.json,application/pdf,text/plain,audio/*,video/*" multiple hidden></label></div><div class="thumbs" id="f_th"></div><ul class="flist" id="f_fl"></ul><p class="note" id="f_upmsg"></p><p class="note">파일은 PDF, 글(txt), 영상 파일을 올릴 수 있어요 (한 개 20MB까지)</p></div>
+  <datalist id="keys">${KEYS.map(k=>`<option value="${k}">`).join('')}</datalist>
+  <div class="foot">${id?`<button class="btn danger left" data-a="delSong">${ic('trash')}삭제</button>`:''}<button class="btn" data-a="close">취소</button><button class="btn pri" data-a="saveSong">저장</button></div>`);
+  drawThumbs();drawFiles();
+}
+const fext=n=>{const m=/\.([a-z0-9]{1,5})$/i.exec(n||'');return m?m[1]:'파일'};
+function drawFiles(){const t=$('#f_fl');if(!t)return;t.innerHTML=F.files.map((f,i)=>`<li>${ic('file')}<span class="fn">${esc(f.name)}</span><span class="ft">${esc(fext(f.name))}</span><button type="button" data-a="rmFile" data-i="${i}" aria-label="${esc(f.name)} 빼기">${ic('x')}</button></li>`).join('');t.style.display=F.files.length?'':'none'}
+async function uploadFiles(files){
+  if(!assets)return toast('파일 올리기는 마스터만 할 수 있어요');
+  const msg=$('#f_upmsg');let n=0,ok=0;
+  for(const f of files){n++;if(msg)msg.textContent=`파일 올리는 중… ${n}/${files.length}`;
+    if(f.size>20*1024*1024){toast(`${f.name}: 20MB보다 커서 올리지 못했어요`);continue}
+    try{const r=await assets.upload(f);F.files.push({id:r.id,name:String(f.name||'파일').slice(0,120),ct:r.contentType||f.type||''});ok++;drawFiles()}catch(e){toast(`${f.name}: 올릴 수 없는 파일 형식이에요`)}}
+  if(msg)msg.textContent=ok?`파일 ${ok}개 올렸어요. 저장을 눌러야 곡에 붙습니다`:'';
+}
+function drawThumbs(){const t=$('#f_th');if(!t)return;t.innerHTML=F.sheets.map((a,i)=>`<div class="thumb"><img src="${blob(a)}" alt="악보 ${i+1}"><button type="button" data-a="rmSheet" data-i="${i}" aria-label="악보 ${i+1} 빼기">${ic('x')}</button></div>`).join('')}
+function setForm(id){
+  const s=id?S.sets[id]:null;
+  F={kind:'set',id,rows:(s?.songs||[]).map(r=>({...r})),del:false};
+  if(!s){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));F.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');F.service='주일 오전'}else{F.date=s.date;F.service=s.service}
+  modal(`<h2>${id?'콘티 수정':'새 콘티'}</h2>
+  <div class="two"><label class="fld"><span>날짜</span><input id="s_date" type="date" value="${esc(F.date)}"></label><label class="fld"><span>예배</span><select id="s_svc">${SERVICES.map(v=>`<option ${v===F.service?'selected':''}>${v}</option>`).join('')}</select></label></div>
+  <label class="fld"><span>제목 (선택)</span><input id="s_title" value="${esc(s?.title)}" placeholder="예: 성탄 감사 찬양"></label>
+  <div class="fld"><span>곡 순서</span><div id="s_rows"></div>
+   <div class="row" style="margin-top:12px"><select id="s_pick" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px"><option value="">악보함에서 곡 고르기</option>${songList().map(g=>`<option value="${esc(g.id)}">${esc(g.title)}${g.key?' ('+esc(g.key)+')':''}</option>`).join('')}</select><button class="btn" data-a="addRow">${ic('plus')}넣기</button></div>
+   <div class="row" style="margin-top:8px"><input id="s_new" placeholder="악보함에 없는 곡 제목" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px"><button class="btn" data-a="addNew">새 곡으로 넣기</button></div></div>
+  <label class="fld"><span>전체 메모 (선택)</span><textarea id="s_memo" placeholder="예: 연습 토요일 오후 3시">${esc(s?.memo)}</textarea></label>
+  <datalist id="keys">${KEYS.map(k=>`<option value="${k}">`).join('')}</datalist>
+  <div class="foot">${id?`<button class="btn danger left" data-a="delSet">${ic('trash')}콘티 삭제</button>`:''}<button class="btn" data-a="close">취소</button><button class="btn pri" data-a="saveSet">저장</button></div>`);
+  drawRows();
+}
+function drawRows(){const box=$('#s_rows');if(!box)return;
+  box.innerHTML=F.rows.length?F.rows.map((r,i)=>{const g=S.songs[r.songId]||{};return `<div class="erow"><div class="n">${i+1}</div><div><b>${esc(g.title||'삭제된 곡')}</b>${g.key?`<div class="note">원키 ${esc(g.key)}</div>`:''}</div><input data-r="${i}" data-f="key" list="keys" value="${esc(r.key||'')}" placeholder="키" aria-label="${i+1}번 곡 키" maxlength="4"><div class="ebtns"><button class="btn" data-a="mv" data-i="${i}" data-d="-1" aria-label="위로" ${i?'':'disabled'}>${ic('up')}</button><button class="btn" data-a="mv" data-i="${i}" data-d="1" aria-label="아래로" ${i<F.rows.length-1?'':'disabled'}>${ic('down')}</button><button class="btn" data-a="rmRow" data-i="${i}" aria-label="빼기">${ic('x')}</button></div>
+   <input class="full" data-r="${i}" data-f="flow" value="${esc(r.flow||'')}" placeholder="진행 (예: V1 C V2 C B C C)" aria-label="${i+1}번 곡 진행"><input class="full" data-r="${i}" data-f="note" value="${esc(r.note||'')}" placeholder="곡 메모 (예: 마지막 후렴 반키 업)" aria-label="${i+1}번 곡 메모"></div>`}).join(''):'<p class="note">아래에서 곡을 넣어 주세요</p>'}
+const readSetHead=()=>{const d=$('#s_date');if(d){F.date=d.value;F.service=$('#s_svc').value}};
+
+/* ---------- 악보 넘겨 보기 ---------- */
+function openViewer(pages,start){
+  if(!pages.length)return toast('악보가 없어요');
+  const v=$('#viewer');let cur=Math.max(0,Math.min(start||0,pages.length-1));
+  v.innerHTML=`<div class="viewer" role="dialog" aria-modal="true"><div class="vbar"><button class="btn icon" data-v="close" aria-label="닫기">${ic('x')}</button><div class="vtitle" id="vt"></div><button class="btn icon" data-v="prev" aria-label="이전 악보">${ic('left')}</button><button class="btn icon" data-v="next" aria-label="다음 악보">${ic('right')}</button></div>
+  <div class="vform" id="vf"></div><div class="strip" id="strip">${pages.map((p,i)=>`<div class="pg">${p.id?`<div class="iw"><img src="${blob(p.id)}" alt="${esc(p.title)} 악보" ${i<3?'':'loading="lazy"'}><canvas data-s="${esc(p.sid||'')}" data-p="${esc(p.id)}"></canvas></div>`:`<div class="nos"><div style="font-size:22px;color:#ecebe7">${esc(p.title)}</div><p>악보가 없는 곡이에요</p></div>`}</div>`).join('')}</div></div>`;
+  const strip=$('#strip');const label=()=>{const p=pages[cur];$('#vt').innerHTML=`<span class="mono">${p.n}/${p.of}</span>${esc(p.title)}${p.key?` <span class="mono" style="margin-inline-start:8px">${esc(p.key)}</span>`:''}`;const f=p.form||'';$('#vf').textContent=f?'송폼  '+f:'';$('#vf').style.display=f?'':'none'};
+  strip.querySelectorAll('canvas').forEach(cv=>{const img=cv.previousElementSibling;const draw=()=>drawInk(cv,(S.ink[cv.dataset.s]?.pages||{})[cv.dataset.p]||[]);if(img.complete)draw();img.addEventListener('load',draw);new ResizeObserver(draw).observe(img)});
+  const go=i=>{cur=Math.max(0,Math.min(i,pages.length-1));strip.children[cur].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});label()};
+  requestAnimationFrame(()=>{strip.children[cur].scrollIntoView({inline:'start',block:'nearest'});label()});
+  let tm;strip.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const i=Math.round(strip.scrollLeft/strip.clientWidth);if(i!==cur){cur=i;label()}},80)});
+  strip.addEventListener('click',e=>{const pg=e.target.closest('.pg');if(e.target.tagName==='IMG'&&pg)pg.classList.toggle('zoom')});
+  v.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v;if(a==='close')closeViewer();if(a==='prev')go(cur-1);if(a==='next')go(cur+1)};
+  S.vkey=e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key==='Escape')closeViewer()};
+  document.addEventListener('keydown',S.vkey);
+}
+function closeViewer(){$('#viewer').innerHTML='';document.removeEventListener('keydown',S.vkey)}
+function setPages(s){const out=[];const n=(s.songs||[]).length;(s.songs||[]).forEach((r,i)=>{const g=S.songs[r.songId]||{title:'삭제된 곡'};const sh=g.sheets||[];const base={title:g.title,key:r.key||g.key,n:i+1,of:n,sid:r.songId,form:r.flow||g.form||''};if(sh.length)sh.forEach(id=>out.push({...base,id}));else out.push(base)});return out}
+
+/* ---------- 필기(펜) ---------- */
+function drawInk(cv,strokes,live){
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const d=devicePixelRatio||1;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+  for(const st of (live?strokes.concat([live]):strokes)){const p=st.p||[];if(p.length<2)continue;x.strokeStyle=/^#[0-9a-f]{6}$/i.test(st.c)?st.c:'#d0342c';x.lineWidth=Math.max(1,(+st.w||.004)*W);x.beginPath();x.moveTo(p[0]*W,p[1]*H);
+    if(p.length===2)x.lineTo(p[0]*W+.1,p[1]*H);for(let i=2;i<p.length;i+=2)x.lineTo(p[i]*W,p[i+1]*H);x.stroke()}
+}
+let ED=null;
+const PENS=[['#d0342c','빨강'],['#1f5fd1','파랑'],['#1a1a1a','검정']];
+function formEditor(sid){
+  const g=S.songs[sid];if(!g||!(g.sheets||[]).length)return toast('먼저 악보 사진을 올려 주세요');
+  const pages=JSON.parse(JSON.stringify(S.ink[sid]?.pages||{}));
+  ED={sid,pages,i:0,tool:'pen',color:PENS[0][0],hist:[],pen:false,dirty:false};
+  const v=$('#viewer');
+  v.innerHTML=`<div class="viewer ed" role="dialog" aria-modal="true"><div class="vbar">
+   <button class="btn icon" data-e="close" aria-label="닫기">${ic('x')}</button>
+   <div class="vtitle">${esc(g.title)}</div>
+   <div class="tools">${PENS.map(([c,l])=>`<button class="tool" data-e="pen" data-c="${c}" aria-label="${l} 펜"><span class="sw" style="background:${c}"></span></button>`).join('')}
+    <button class="tool" data-e="eraser" aria-label="지우개"><svg class="i" viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-8 8z"/><path d="M7 21h13"/></svg></button>
+    <button class="tool" data-e="undo" aria-label="되돌리기"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button></div>
+   <button class="btn pri" data-e="save" style="background:#8fc2b1;color:#10201b">저장</button></div>
+   <div class="vbar" style="border:0;padding-top:0"><input class="finp" id="ef" value="${esc(g.form||'')}" placeholder="송폼 — 애플 펜슬로 여기에 쓰면 글자로 바뀝니다 (예: I V1 C V2 C B C C O)" aria-label="송폼">
+   <div class="tools"><button class="tool" data-e="prev" aria-label="이전 악보">${ic('left')}</button><span class="pgno" id="epn"></span><button class="tool" data-e="next" aria-label="다음 악보">${ic('right')}</button></div></div>
+   <div class="edpg" id="edpg"></div></div>`;
+  edPage();edTools();
+  $('#ef').addEventListener('input',()=>ED.dirty=true);
+  v.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e;
+    if(a==='close'){if(ED.dirty&&!b.dataset.sure){b.dataset.sure=1;toast('저장하지 않은 내용이 있어요. 한 번 더 누르면 닫힙니다');return}ED=null;v.innerHTML='';render();return}
+    if(a==='pen'){ED.tool='pen';ED.color=b.dataset.c;edTools()}
+    if(a==='eraser'){ED.tool='eraser';edTools()}
+    if(a==='undo'){const h=ED.hist.pop();if(h){ED.pages[h.k]=h.v;edDraw()}}
+    if(a==='prev'&&ED.i>0){ED.i--;edPage()}
+    if(a==='next'&&ED.i<g.sheets.length-1){ED.i++;edPage()}
+    if(a==='save')edSave(b)};
+}
+function edTools(){document.querySelectorAll('.ed .tool[data-e=pen]').forEach(b=>b.setAttribute('aria-pressed',ED.tool==='pen'&&b.dataset.c===ED.color));const er=document.querySelector('.ed .tool[data-e=eraser]');er&&er.setAttribute('aria-pressed',ED.tool==='eraser')}
+const edKey=()=>S.songs[ED.sid].sheets[ED.i];
+function edDraw(live){const cv=$('#edcv');if(cv)drawInk(cv,ED.pages[edKey()]||[],live)}
+function edPage(){
+  const g=S.songs[ED.sid],k=edKey();$('#epn').textContent=(ED.i+1)+'/'+g.sheets.length;
+  $('#edpg').innerHTML=`<div class="iw"><img src="${blob(k)}" alt="악보 ${ED.i+1}" style="max-height:calc(100dvh - 150px)"><canvas id="edcv"></canvas></div>`;
+  const cv=$('#edcv'),img=cv.previousElementSibling;img.addEventListener('load',()=>edDraw());if(img.complete)edDraw();new ResizeObserver(()=>edDraw()).observe(img);
+  let cur=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000)/1000,Math.round((e.clientY-r.top)/r.height*1000)/1000]};
+  const snap=()=>{ED.hist.push({k,v:JSON.parse(JSON.stringify(ED.pages[k]||[]))});if(ED.hist.length>60)ED.hist.shift()};
+  const erase=([x,y])=>{const l=ED.pages[k]||[];const r=.02;const keep=l.filter(st=>{const p=st.p;for(let i=0;i<p.length;i+=2)if(Math.abs(p[i]-x)<r&&Math.abs(p[i+1]-y)<r)return false;return true});if(keep.length!==l.length){ED.pages[k]=keep;ED.dirty=true;edDraw()}};
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')ED.pen=true;if(ED.pen&&e.pointerType==='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);snap();
+    if(ED.tool==='eraser'){cur={erase:1};erase(pt(e));return}cur={c:ED.color,w:.004,p:pt(e)};edDraw(cur)});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of evs){const q=pt(ev);if(cur.erase){erase(q);continue}const p=cur.p;const dx=q[0]-p[p.length-2],dy=q[1]-p[p.length-1];if(dx*dx+dy*dy>.000004)p.push(q[0],q[1])}if(!cur.erase)edDraw(cur)});
+  const end=()=>{if(!cur)return;if(!cur.erase){(ED.pages[k]=ED.pages[k]||[]).push(cur);ED.dirty=true}cur=null;edDraw()};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+async function edSave(b){
+  const form=$('#ef').value.trim().slice(0,300);const g=S.songs[ED.sid];
+  const pages={};for(const id of g.sheets){if((ED.pages[id]||[]).length)pages[id]=ED.pages[id]}
+  const body={pages,at:Date.now()};if(JSON.stringify(body).length>240000)return toast('필기가 너무 많아요. 일부를 지우고 저장해 주세요');
+  b.disabled=true;
+  try{await db.doc('ink/'+ED.sid).set(body);if((g.form||'')!==form)await db.doc('songs/'+ED.sid).update({form,at:Date.now()});ED.dirty=false;toast('송폼을 저장했어요');ED=null;$('#viewer').innerHTML='';render()}catch(e){b.disabled=false;fail(e)}
+}
+
+/* ---------- 저장 ---------- */
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,2400/Math.max(bmp.width,bmp.height));if(k===1&&file.size<4e6)return file;
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.86))}catch{return file}}
+async function upload(files){
+  if(!assets)return toast('악보 올리기는 마스터만 할 수 있어요');
+  const msg=$('#f_upmsg');let n=0;
+  for(const f of files){n++;if(msg)msg.textContent=`올리는 중… ${n}/${files.length}`;
+    try{const b=await shrink(f);const r=await assets.upload(b);F.sheets.push(r.id);drawThumbs();if(n===1)readTitle(b)}catch(e){toast('사진 하나를 올리지 못했어요')}}
+  if(msg)msg.textContent=files.length?`${files.length}장 올렸어요. 저장을 눌러야 곡에 붙습니다`:'';
+}
+async function readTitle(img){
+  const t=$('#f_title');if(!t||!sampleFn||t.value.trim())return;
+  const lb=$('#f_tmsg');if(lb)lb.textContent='악보에서 제목을 읽는 중…';
+  try{const r=await sampleFn.json('이 사진은 찬양 악보입니다. 악보 맨 위에 인쇄된 곡 제목만 찾아 주세요. 작사·작곡자, 키, 템포는 빼고 제목 글자 그대로 적어 주세요. 제목이 보이지 않으면 빈 문자열. 다음 JSON 하나로만 답하세요: {"title":"제목"}',{images:[img],modelTier:'quick'});
+    const v=String(r&&r.title||'').replace(/\s+/g,' ').trim().slice(0,80);const t2=$('#f_title');
+    if(!t2)return;if(v&&!t2.value.trim()){t2.value=v;if(lb)lb.textContent='악보에서 제목을 읽어 넣었어요. 틀리면 고쳐 주세요'}else if(lb)lb.textContent=v?'':'악보에서 제목을 찾지 못했어요. 직접 적어 주세요'}
+  catch(e){if(lb)lb.textContent=['not_granted','sampling_disabled','images_unavailable','capability_disabled','not_declared'].includes(e&&e.code)?'':'제목을 읽지 못했어요. 직접 적어 주세요';if(e&&['not_granted','sampling_disabled','images_unavailable'].includes(e.code))sampleFn=null}
+}
+const fail=e=>{if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 찼어요. 오래된 콘티를 지워 주세요');else if(e&&e.code==='invalid_argument')toast('저장할 권한이 없어요');else toast('저장하지 못했어요. 다시 눌러 주세요')};
+async function saveSong(){
+  const title=$('#f_title').value.trim();if(!title)return toast('곡 제목을 적어 주세요');
+  const old=(F.id&&S.songs[F.id])||{};const ytv=old.youtube||'';
+  const data={title,artist:old.artist||'',key:old.key||'',bpm:old.bpm||'',youtube:ytv,memo:old.memo||'',form:old.form||'',sheets:F.sheets,files:F.files||[],at:Date.now()};
+  try{const ref=F.id?db.doc('songs/'+F.id):db.collection('songs').doc();await ref.set(data);modal('');toast('악보를 저장했어요')}catch(e){fail(e)}
+}
+async function saveSet(){
+  readSetHead();if(!F.date)return toast('날짜를 골라 주세요');
+  const code={'수요 찬양':'wed','금요 찬양':'fri','주일 오전':'sunam','주일 오후':'sunpm','특별 예배':'special'}[F.service]||'etc';
+  const id=F.date+'_'+code;
+  if(id!==F.id&&S.sets[id])return toast('그 날짜·예배 콘티가 이미 있어요');
+  const data={date:F.date,service:F.service,title:$('#s_title').value.trim(),memo:$('#s_memo').value.trim(),songs:F.rows.map(r=>({songId:r.songId,key:(r.key||'').trim(),flow:(r.flow||'').trim(),note:(r.note||'').trim()})),at:Date.now()};
+  try{await db.doc('sets/'+id).set(data);if(F.id&&F.id!==id)await db.doc('sets/'+F.id).delete();S.cur=id;modal('');location.hash='#now';render();toast('콘티를 저장했어요')}catch(e){fail(e)}
+}
+const noteTimers={};
+function saveNote(part,text){
+  const s=S.cur;if(!s)return;clearTimeout(noteTimers[part]);
+  noteTimers[part]=setTimeout(async()=>{try{await db.doc('notes/'+s+'__'+part).set({part,text:text.slice(0,2000),at:Date.now()})}catch(e){if(e&&e.code==='invalid_argument'){S.noteRO=true;toast('메모를 쓸 권한이 없어요. 마스터에게 요청해 주세요');render()}else fail(e)}},700);
+}
+
+/* ---------- 이벤트 ---------- */
+let armed=null;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='scrim'){if(e.target===b)modal('');return}
+  if(a==='close')return modal('');
+  if(a==='part')return partModal();
+  if(a==='setPart'){S.part=b.dataset.c;try{localStorage.setItem('conti.part',S.part)}catch{};modal('');return render()}
+  if(a==='prevSet'||a==='nextSet'){const l=setList(),i=l.findIndex(s=>s.id===S.cur);const j=i+(a==='prevSet'?1:-1);if(l[j]){S.cur=l[j].id;render()}return}
+  if(a==='openSet'){S.cur=b.dataset.id;location.hash='#now';return render()}
+  if(a==='view'){const s=S.sets[S.cur];if(!s)return;const pages=setPages(s);const idx=pages.findIndex(p=>p.n===+b.dataset.i+1);return openViewer(pages,idx<0?0:idx)}
+  if(a==='song')return songModal(b.dataset.id);
+  if(a==='viewSong'){const g=S.songs[b.dataset.id];modal('');return openViewer((g.sheets||[]).map((id,i)=>({id,title:g.title,key:g.key,n:i+1,of:g.sheets.length,sid:b.dataset.id,form:g.form||''})),+b.dataset.i)}
+  if(a==='invite'){const txt=inviteText();try{await navigator.clipboard.writeText(txt);toast('초대 메시지를 복사했어요. 카카오톡에 붙여 넣으세요')}catch{modal(`<h2>초대 메시지</h2><p class="sub" style="margin-bottom:12px">길게 눌러 전체 선택 후 복사해 주세요</p><textarea style="width:100%;min-height:220px;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;background:var(--bg)">${esc(txt)}</textarea><div class="foot"><button class="btn pri" data-a="close">닫기</button></div>`)}return}
+  if(!S.admin)return;
+  if(a==='formEd'){modal('');return formEditor(b.dataset.id)}
+  if(a==='delSong2'){if(armed!==b){armed=b;b.textContent='한 번 더 누르면 삭제';return}try{await db.doc('songs/'+b.dataset.id).delete();modal('');toast('악보를 지웠어요')}catch(x){fail(x)}return}
+  if(a==='newSong')return songForm(null);
+  if(a==='editSong')return songForm(b.dataset.id);
+  if(a==='rmSheet'){F.sheets.splice(+b.dataset.i,1);return drawThumbs()}
+  if(a==='rmFile'){F.files.splice(+b.dataset.i,1);return drawFiles()}
+  if(a==='saveSong')return saveSong();
+  if(a==='delSong'){if(armed!==b){armed=b;b.textContent='한 번 더 누르면 삭제';return}try{await db.doc('songs/'+F.id).delete();modal('');toast('곡을 지웠어요')}catch(x){fail(x)}return}
+  if(a==='newSet')return setForm(null);
+  if(a==='editSet')return setForm(S.cur);
+  if(a==='addRow'){readSetHead();const v=$('#s_pick').value;if(!v)return toast('넣을 곡을 골라 주세요');F.rows.push({songId:v,key:S.songs[v]?.key||'',flow:S.songs[v]?.form||''});$('#s_pick').value='';return drawRows()}
+  if(a==='addNew'){readSetHead();const t=$('#s_new').value.trim();if(!t)return toast('곡 제목을 적어 주세요');try{const ref=db.collection('songs').doc();await ref.set({title:t,artist:'',key:'',bpm:'',youtube:'',memo:'',sheets:[],at:Date.now()});F.rows.push({songId:ref.id,key:''});$('#s_new').value='';drawRows()}catch(x){fail(x)}return}
+  if(a==='mv'){const i=+b.dataset.i,d=+b.dataset.d;const r=F.rows.splice(i,1)[0];F.rows.splice(i+d,0,r);return drawRows()}
+  if(a==='rmRow'){F.rows.splice(+b.dataset.i,1);return drawRows()}
+  if(a==='saveSet')return saveSet();
+  if(a==='delSet'){if(armed!==b){armed=b;b.textContent='한 번 더 누르면 삭제';return}try{await db.doc('sets/'+F.id).delete();S.cur=null;modal('');render();toast('콘티를 지웠어요')}catch(x){fail(x)}return}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const q=$('#q');q.focus();try{q.setSelectionRange(pos,pos)}catch{}return}
+  if(t.dataset.r!=null&&F){F.rows[+t.dataset.r][t.dataset.f]=t.value;return}
+  if(t.dataset.note)saveNote(t.dataset.note,t.value);
+  if(t.dataset.team&&S.admin){const m={...((S.team&&S.team.members)||{})};m[t.dataset.team]=t.value.trim();S.team={members:m};clearTimeout(S.tt);S.tt=setTimeout(async()=>{try{await db.doc('team/roster').set({members:m,at:Date.now()})}catch(e){fail(e)}},700)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='f_up'&&e.target.files.length){upload([...e.target.files]);e.target.value=''}if(e.target.id==='f_fup'&&e.target.files.length){uploadFiles([...e.target.files]);e.target.value=''}});
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML&&!$('#viewer').innerHTML)modal('')});
+
+/* ---------- 연결 ---------- */
+render();
+(async()=>{
+  [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db){render();return}
+  S.admin=(await user?.canEdit())??false;
+  if(S.admin){assets=await claude.use('assets');sampleFn=await claude.use('sample');try{const lm=await sampleFn?.limits();if(!lm?.images)sampleFn=null}catch{sampleFn=null}}
+  const timer=setTimeout(()=>{const l=$('#ld');if(l)l.textContent='콘티를 아직 불러오지 못했어요. 인터넷 연결을 확인해 주세요'},10000);
+  const keep=()=>{const ta=document.activeElement;return ta&&ta.dataset&&(ta.dataset.note||ta.dataset.team)};
+  const sub=(name,key)=>db.collection(name).onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S[key]=o;S.ready[key]=1;if(S.ready.songs&&S.ready.sets)clearTimeout(timer);if(keep()||ED)return;render()},err=>{clearTimeout(timer);S.ready[key]=1;render()});
+  sub('songs','songs');sub('sets','sets');sub('notes','notes');sub('ink','ink');db.doc('team/roster').onSnapshot(d=>{S.team=d.exists?d.data():null;const f=document.activeElement;if(f&&f.dataset&&f.dataset.team)return;if(S.ready.songs&&S.ready.sets&&!ED)render()},()=>{});
+})();
+}
+</script>
+<script>
+/* ---------- 입장 (마스터·김한신·김영현, 같은 비밀번호) ---------- */
+(function(){
+  const NAMES=['마스터','김한신','김영현'];
+  const HASH='df5dcda0b6c76c0c53f09aef7207e723eb2b7f864e3e1fe82cbf2304e9a13f28'; // 비밀번호 해시(글자 그대로는 코드에 없음)
+  const KEY='leader.who';
+  const g=id=>document.getElementById(id);
+  let picked='';
+  const get=()=>{try{return sessionStorage.getItem(KEY)}catch(e){return null}};
+  const set=v=>{try{v?sessionStorage.setItem(KEY,v):sessionStorage.removeItem(KEY)}catch(e){}};
+  function names(){g('gateNames').innerHTML='';NAMES.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',n===picked);b.onclick=()=>{picked=n;names();g('gatePw').focus()};g('gateNames').appendChild(b)})}
+  async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  function badge(n){const who=document.querySelector('.who');if(!who)return;let s=document.getElementById('gateWho');if(!s){s=document.createElement('span');s.id='gateWho';s.className='row';who.appendChild(s)}
+    s.innerHTML='';const nm=document.createElement('span');nm.className='role';nm.textContent=n+'님';const out=document.createElement('button');out.type='button';out.className='btn sm ghost';out.textContent='나가기';
+    out.onclick=()=>{set(null);picked='';g('gatePw').value='';g('gateMsg').textContent='';names();document.body.classList.add('locked')};s.append(nm,out)}
+  g('gateForm').addEventListener('submit',async e=>{e.preventDefault();const m=g('gateMsg');
+    if(!picked){m.textContent='이름을 먼저 골라 주세요';return}
+    let ok=false;try{ok=(await sha('aaronhur-leader:'+g('gatePw').value))===HASH}catch(x){m.textContent='이 브라우저에서는 확인할 수 없어요';return}
+    if(!ok){m.textContent='비밀번호가 맞지 않아요';g('gatePw').select();return}
+    set(picked);m.textContent='';g('gatePw').value='';document.body.classList.remove('locked');badge(picked);scrollTo(0,0)});
+  const w=get();if(w&&NAMES.includes(w)){document.body.classList.remove('locked');badge(w)}else{set(null);document.body.classList.add('locked')}
+  names();
+})();
+</script>
+</body>
+</html>
